@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Any
+from datetime import date
 import subprocess
 
 
@@ -56,7 +57,6 @@ def create_note(
         Metadata dict for the created note.
     """
     from slugify import slugify
-    from datetime import date
 
     slug = slugify(title)
     note_dir = vault_path / category / slug
@@ -72,3 +72,45 @@ def create_note(
     git_service.commit(vault_path, f"add: {category}/{slug}")
 
     return {"path": str(note_path.relative_to(vault_path)), "category": category, "slug": slug}
+
+
+def save_idea(
+    vault_path: Path,
+    title: str,
+    body: str = "",
+    tags: list[str] | None = None,
+) -> dict[str, Any]:
+    """Save a spontaneous idea as a Markdown note under vault/resources/ideas/.
+
+    Args:
+        vault_path: Root path of the vault.
+        title: Idea title. Must not be empty.
+        body: Markdown body (optional).
+        tags: List of tag strings (optional).
+
+    Returns:
+        Metadata dict with path of the created note.
+
+    Raises:
+        ValueError: If title is empty or missing.
+    """
+    from slugify import slugify
+
+    if not title or not title.strip():
+        raise ValueError("title không được để trống")
+
+    today = date.today().strftime("%Y%m%d")
+    slug = f"{today}-{slugify(title)}"
+    note_dir = vault_path / "resources" / "ideas" / slug
+    note_dir.mkdir(parents=True, exist_ok=True)
+    note_path = note_dir / "note.md"
+
+    today_iso = date.today().isoformat()
+    tags_str = ", ".join(tags or [])
+    front_matter = f"---\ntitle: \"{title.strip()}\"\ntags: [{tags_str}]\ncreated: {today_iso}\nupdated: {today_iso}\n---\n\n"
+    note_path.write_text(front_matter + body, encoding="utf-8")
+
+    from app.services import git_service
+    git_service.commit(vault_path, f"idea: {slug}")
+
+    return {"path": str(note_path.relative_to(vault_path))}
