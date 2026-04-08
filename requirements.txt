@@ -1,0 +1,9 @@
+mcp
+flask>=3.0
+python-dotenv
+pyyaml
+gitpython
+pytest>=8.0
+pytest-flask
+flake8
+python-slugify
