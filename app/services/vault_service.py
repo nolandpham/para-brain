@@ -55,7 +55,7 @@ def create_note(
     Returns:
         Metadata dict for the created note.
     """
-    from python_slugify import slugify
+    from slugify import slugify
     from datetime import date
 
     slug = slugify(title)
